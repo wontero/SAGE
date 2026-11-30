@@ -2193,3 +2193,85 @@ html.sage-enter .sage-main {
     transform: none;
   }
 }
+
+/* ——— S23-M18: simulación / instaladoras alineadas a Apple ——— */
+.sage-editor-card {
+  height: 100%;
+  padding: 1.05rem 1.1rem 1.15rem;
+  border-radius: 14px;
+  background: rgba(242, 244, 247, 0.72);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  box-shadow: none;
+}
+
+.sage-hint-card {
+  padding: 0.95rem 1.05rem;
+  border-radius: 12px;
+  background: rgba(21, 101, 192, 0.06);
+  border: 1px solid rgba(21, 101, 192, 0.12);
+}
+
+.sage-hint-card__text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  color: var(--sage-text);
+  font-weight: 500;
+}
+
+.sage-callout--info {
+  background: rgba(0, 122, 255, 0.08);
+  border-color: rgba(0, 122, 255, 0.16);
+  color: #003A8F;
+}
+
+.sage-callout--info .sage-callout__icon {
+  color: #007AFF;
+}
+
+.page .sage-expand.mud-expansion-panels {
+  background: transparent;
+}
+
+.page .sage-expand .mud-expand-panel {
+  background: rgba(255, 255, 255, 0.55) !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(0, 0, 0, 0.05) !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+
+.page .sage-expand .mud-expand-panel + .mud-expand-panel {
+  margin-top: 0.5rem;
+}
+
+.page .sage-expand .mud-expand-panel .mud-expand-panel-header {
+  min-height: 48px;
+  padding-inline: 0.95rem !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.015em !important;
+}
+
+.page .sage-expand .mud-expand-panel .mud-expand-panel-content {
+  padding: 0 0.95rem 0.95rem !important;
+}
+
+.page .sage-expand .mud-expand-panel .mud-expand-panel-content .mud-expand-panel-content-wrapper {
+  padding: 0 !important;
+}
+
+.page .mud-paper.mud-paper-outlined {
+  background: rgba(242, 244, 247, 0.72) !important;
+  border-color: rgba(0, 0, 0, 0.05) !important;
+  box-shadow: none !important;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .sage-editor-card,
+  .sage-hint-card,
+  .page .sage-expand .mud-expand-panel {
+    background: #fff !important;
+    backdrop-filter: none !important;
+  }
+}

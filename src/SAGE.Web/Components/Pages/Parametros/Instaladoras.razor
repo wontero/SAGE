@@ -7,31 +7,51 @@
 
 <section class="home-group" aria-label="Instaladoras">
     <h2 class="home-group__title">Instaladoras</h2>
-    <div class="page-panel sage-panel-pad">
-        <MudTable Items="_instaladoras" Dense="true" Breakpoint="Breakpoint.Sm" Elevation="0">
+    <div class="page-panel">
+        <MudTable Items="_instaladoras" Dense="true" Hover="true" Breakpoint="Breakpoint.Sm" Elevation="0">
             <HeaderContent>
                 <MudTh>Nombre</MudTh>
                 <MudTh>Precio (Bs/kWp)</MudTh>
-                <MudTh>Mantenimiento (Bs por kWp al año)</MudTh>
+                <MudTh>Mantenimiento (Bs/kWp·año)</MudTh>
                 <MudTh>Estado</MudTh>
-                <MudTh>Acciones</MudTh>
+                <MudTh></MudTh>
             </HeaderContent>
             <RowTemplate>
-                <MudTd DataLabel="Nombre">@context.Nombre</MudTd>
+                <MudTd DataLabel="Nombre">
+                    <span class="sage-person__name">@context.Nombre</span>
+                </MudTd>
                 <MudTd DataLabel="Precio (Bs/kWp)">@context.BsPorKwp.ToString("#,0.####", FacturaReglas.Cultura)</MudTd>
-                <MudTd DataLabel="Mantenimiento (Bs por kWp al año)">@context.MantenimientoBsKwpAnio.ToString("#,0.####", FacturaReglas.Cultura)</MudTd>
-                <MudTd DataLabel="Estado">@(context.Activa ? "Activa" : "Inactiva")</MudTd>
+                <MudTd DataLabel="Mantenimiento">@context.MantenimientoBsKwpAnio.ToString("#,0.####", FacturaReglas.Cultura)</MudTd>
+                <MudTd DataLabel="Estado">
+                    <span class="sage-chip @(context.Activa ? "sage-chip--ok" : null)">@(context.Activa ? "Activa" : "Inactiva")</span>
+                </MudTd>
                 <MudTd DataLabel="Acciones">
-                    <MudButton OnClick="@(() => Editar(context))" Disabled="_guardando" aria-label="@($"Editar {context.Nombre}")">Editar</MudButton>
+                    <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary"
+                               OnClick="@(() => Editar(context))" Disabled="_guardando"
+                               aria-label="@($"Editar {context.Nombre}")">Editar</MudButton>
                 </MudTd>
             </RowTemplate>
+            <NoRecordsContent>
+                <div class="sage-empty">
+                    <p class="sage-empty__title">Sin instaladoras</p>
+                    <p class="sage-empty__text">Agregá precios de referencia del mercado local.</p>
+                </div>
+            </NoRecordsContent>
         </MudTable>
-        <MudButton Variant="Variant.Outlined" OnClick="@(() => Editar(new Instaladora()))" Disabled="_guardando" Class="mt-3">Nueva instaladora</MudButton>
+    </div>
 
-        @if (_edicion is not null)
-        {
+    <div class="page-actions" style="margin:0.85rem 0 1rem">
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary"
+                   StartIcon="@Icons.Material.Filled.Add"
+                   OnClick="@(() => Editar(new Instaladora()))"
+                   Disabled="_guardando">Nueva instaladora</MudButton>
+    </div>
+
+    @if (_edicion is not null)
+    {
+        <div class="page-panel sage-panel-pad">
             <MudForm @ref="_formulario" @key="_edicion">
-                <MudText Typo="Typo.h6" Class="mt-3">@(_edicion.Id == 0 ? "Nueva instaladora" : $"Editar {_edicion.Nombre}")</MudText>
+                <h3 class="sage-section-title">@(_edicion.Id == 0 ? "Nueva instaladora" : $"Editar {_edicion.Nombre}")</h3>
                 <MudGrid>
                     <MudItem xs="12" sm="4">
                         <MudTextField T="string" @bind-Value="_nombre" Label="Nombre" Variant="Variant.Outlined"
@@ -46,14 +66,14 @@
                                          Culture="FacturaReglas.Cultura" Format="#,0.####" Validation="@(new Func<decimal?, string?>(RangosSimulacion.MantenimientoPorKwp))" />
                     </MudItem>
                 </MudGrid>
-                <MudSwitch T="bool" @bind-Value="_activa" Color="Color.Primary" Label="Activa" />
-                <MudStack Row="true">
+                <MudSwitch T="bool" @bind-Value="_activa" Color="Color.Primary" Label="Activa" Class="mt-2" />
+                <div class="page-actions mt-3">
                     <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="Guardar" Disabled="_guardando">Guardar instaladora</MudButton>
-                    <MudButton OnClick="@(() => _edicion = null)" Disabled="_guardando">Cancelar</MudButton>
-                </MudStack>
+                    <MudButton Variant="Variant.Outlined" OnClick="@(() => _edicion = null)" Disabled="_guardando">Cancelar</MudButton>
+                </div>
             </MudForm>
-        }
-    </div>
+        </div>
+    }
 </section>
 
 @code {

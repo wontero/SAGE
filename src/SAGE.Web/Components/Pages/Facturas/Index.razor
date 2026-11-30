@@ -74,7 +74,10 @@
                 <MudTd DataLabel="Registrada por">@context.RegistradaPor</MudTd>
             </RowTemplate>
             <NoRecordsContent>
-                <MudText>No hay facturas registradas.</MudText>
+                <div class="sage-empty">
+                    <p class="sage-empty__title">No hay facturas</p>
+                    <p class="sage-empty__text">Registrá o importá el consumo facturado de la empresa.</p>
+                </div>
             </NoRecordsContent>
         </MudTable>
     </div>

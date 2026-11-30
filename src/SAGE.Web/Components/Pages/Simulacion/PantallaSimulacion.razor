@@ -39,24 +39,60 @@
                 <h2 class="home-group__title">Lo que SAGE calcula con tus facturas</h2>
                 @if (_tarifaFacturas is not decimal tarifaFacturas)
                 {
-                    <MudText>Cargá tus facturas en <MudLink Href="/facturas">Facturas</MudLink> para calcular el consumo y simular.</MudText>
+                    <div class="sage-empty">
+                        <p class="sage-empty__title">Faltan facturas</p>
+                        <p class="sage-empty__text">Cargá tus facturas en <MudLink Href="/facturas">Facturas</MudLink> para calcular el consumo y simular.</p>
+                    </div>
                 }
                 else
                 {
-                    <MudText>Usás en promedio <strong>@Numero(_consumo) kWh por mes</strong> (@_facturas.Count @(_facturas.Count == 1 ? "factura" : "facturas")).</MudText>
                     @if (_parametros is { } parametros)
                     {
                         var referencia = SimulacionBuilder.CalcularReferencia(_consumo, tarifaFacturas, parametros);
-                        <MudText>Para cubrirlo todo con solar necesitás <strong>≈ @Numero(referencia.PotenciaKwp) kWp</strong>.</MudText>
-                        <MudText Typo="Typo.body2">@Numero(_consumo) kWh ÷ @Numero(parametros.GeneracionKwhKwpMes) kWh por kWp ≈ @Numero(referencia.PotenciaKwp) kWp</MudText>
-                        <MudText>Inversión aproximada (Referencia SAGE) · @Numero(referencia.PotenciaKwp) × @Numero(parametros.CostoInstalacionBsKwp) = <strong>@Numero(referencia.InversionBs) Bs</strong></MudText>
-                        <MudText>Pagás hoy ≈ <strong>@Numero(decimal.Round(referencia.CostoRedMensualBs, 2)) Bs por mes</strong> de luz.</MudText>
+                        <div class="sage-metrics" aria-label="Resumen desde facturas">
+                            <div class="sage-metric">
+                                <span class="sage-metric__label">Consumo medio</span>
+                                <span class="sage-metric__value">@Numero(_consumo)</span>
+                                <span class="sage-metric__hint">kWh/mes · @_facturas.Count @(_facturas.Count == 1 ? "factura" : "facturas")</span>
+                            </div>
+                            <div class="sage-metric">
+                                <span class="sage-metric__label">Solar completo</span>
+                                <span class="sage-metric__value">≈ @Numero(referencia.PotenciaKwp)</span>
+                                <span class="sage-metric__hint">kWp</span>
+                            </div>
+                            <div class="sage-metric">
+                                <span class="sage-metric__label">Inversión ref.</span>
+                                <span class="sage-metric__value" style="font-size:1.25rem">@Numero(referencia.InversionBs)</span>
+                                <span class="sage-metric__hint">Bs · Referencia SAGE</span>
+                            </div>
+                            <div class="sage-metric">
+                                <span class="sage-metric__label">Pagás hoy</span>
+                                <span class="sage-metric__value" style="font-size:1.25rem">@Numero(decimal.Round(referencia.CostoRedMensualBs, 2))</span>
+                                <span class="sage-metric__hint">Bs/mes de luz</span>
+                            </div>
+                        </div>
+                        <p class="page-meta" style="margin:0.35rem 0 0.85rem">
+                            @Numero(_consumo) kWh ÷ @Numero(parametros.GeneracionKwhKwpMes) kWh/kWp ≈ @Numero(referencia.PotenciaKwp) kWp
+                            · @Numero(referencia.PotenciaKwp) × @Numero(parametros.CostoInstalacionBsKwp) Bs/kWp
+                        </p>
                     }
-                    <MudExpansionPanels Class="mt-3">
-                        <MudExpansionPanel Text="Ver las facturas usadas">
+                    else
+                    {
+                        <p class="page-meta">Usás en promedio <strong>@Numero(_consumo) kWh por mes</strong> (@_facturas.Count @(_facturas.Count == 1 ? "factura" : "facturas")).</p>
+                    }
+                    <MudExpansionPanels Class="sage-expand mt-2" Elevation="0">
+                        <MudExpansionPanel Text="Ver las facturas usadas" Gutters="true">
                             <FacturasSimulacion Facturas="_facturasBase" />
-                            <MudText Class="mt-3">Tarifa de tus facturas · @Tarifa(_tarifaFacturas)</MudText>
-                            <MudText>Tarifa configurada (@(_tarifaPropia.HasValue ? "empresa" : "general")) · @Tarifa(_tarifaConfigurada)</MudText>
+                            <div class="home-list" style="margin-top:0.85rem">
+                                <div class="home-row">
+                                    <span class="home-row__label">Tarifa de facturas</span>
+                                    <span class="home-row__value">@Tarifa(_tarifaFacturas)</span>
+                                </div>
+                                <div class="home-row">
+                                    <span class="home-row__label">Tarifa configurada (@(_tarifaPropia.HasValue ? "empresa" : "general"))</span>
+                                    <span class="home-row__value">@Tarifa(_tarifaConfigurada)</span>
+                                </div>
+                            </div>
                         </MudExpansionPanel>
                     </MudExpansionPanels>
                 }
@@ -82,20 +118,24 @@
                         </MudSelect>
                     </MudItem>
                 </MudGrid>
-                <MudButton Class="mt-3" Variant="Variant.Outlined" Color="Color.Primary" OnClick="SugerirSistema" Disabled="@(!HayBase)">Sugerir sistema</MudButton>
+                <div class="page-actions mt-3">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SugerirSistema" Disabled="@(!HayBase)">Sugerir sistema</MudButton>
+                </div>
                 @if (_sugerencia is { } sugerencia)
                 {
-                    <div class="mt-3" role="status">
+                    <div class="sage-hint-card mt-3" role="status">
                         @if (sugerencia.EnergiaRedKwhMes == 0m)
                         {
-                            <MudText>Con @Numero(sugerencia.PresupuestoBs) Bs te alcanza para cubrir todo tu consumo con solar (@Numero(sugerencia.PotenciaKwp) kWp por @Numero(sugerencia.InversionBs) Bs) y te sobran @Numero(sugerencia.SobranteBs) Bs.</MudText>
+                            <p class="sage-hint-card__text">Con <strong>@Numero(sugerencia.PresupuestoBs) Bs</strong> te alcanza para cubrir todo tu consumo con solar (<strong>@Numero(sugerencia.PotenciaKwp) kWp</strong> por @Numero(sugerencia.InversionBs) Bs) y te sobran @Numero(sugerencia.SobranteBs) Bs.</p>
                         }
                         else
                         {
-                            <MudText>Con @Numero(sugerencia.PresupuestoBs) Bs te alcanza para un sistema mixto de @Numero(sugerencia.PotenciaKwp) kWp. Cubre @PorcentajeCobertura(sugerencia.Cobertura) % de tu consumo (@Numero(sugerencia.EnergiaCubiertaKwhMes) de @Numero(_consumo) kWh/mes). El resto, @Numero(sugerencia.EnergiaRedKwhMes) kWh/mes, lo seguís pagando a la red.</MudText>
+                            <p class="sage-hint-card__text">Con <strong>@Numero(sugerencia.PresupuestoBs) Bs</strong> te alcanza para un sistema mixto de <strong>@Numero(sugerencia.PotenciaKwp) kWp</strong>. Cubre @PorcentajeCobertura(sugerencia.Cobertura) % de tu consumo (@Numero(sugerencia.EnergiaCubiertaKwhMes) de @Numero(_consumo) kWh/mes). El resto, @Numero(sugerencia.EnergiaRedKwhMes) kWh/mes, lo seguís pagando a la red.</p>
                         }
+                        <div class="page-actions" style="margin-top:0.75rem">
+                            <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="AplicarSugerencia">Usar esta sugerencia en Tu propuesta</MudButton>
+                        </div>
                     </div>
-                    <MudButton Class="mt-2" Variant="Variant.Outlined" Color="Color.Primary" OnClick="AplicarSugerencia">Usar esta sugerencia en Tu propuesta</MudButton>
                 }
             </section>
 
@@ -110,7 +150,7 @@
                             {
                                 <MudText Color="Color.Error" Typo="Typo.caption">@errorTarifa Elegí la tarifa configurada o ingresá una manual.</MudText>
                             }
-                            <MudExpansionPanels Class="mt-2">
+                            <MudExpansionPanels Class="sage-expand mt-2" Elevation="0">
                                 <MudExpansionPanel Text="Cambiar tarifa" KeepContentAlive="true" Disabled="@(!HayBase)">
                                     <MudSelect T="OrigenTarifaSimulacion" @bind-Value="_origenTarifa" Label="Tarifa para los tres escenarios" Variant="Variant.Outlined">
                                         @foreach (var origen in Enum.GetValues<OrigenTarifaSimulacion>())
@@ -136,9 +176,9 @@
                             var potencia = Potencia(entrada);
                             var mantenimiento = entrada.MantenimientoManual ? entrada.Mantenimiento : potencia * entrada.MantenimientoPorKwp;
                             <MudItem xs="12" md="6">
-                                <MudPaper Outlined="true" Class="pa-4">
+                                <div class="sage-editor-card">
                                     <MudStack Spacing="2">
-                                        <MudText Typo="Typo.h6">@(esPropuesta ? "Tu propuesta" : "Solar sugerido")</MudText>
+                                        <h3 class="sage-section-title" style="margin:0">@(esPropuesta ? "Tu propuesta" : "Solar sugerido")</h3>
                                         @if (esPropuesta)
                                         {
                                             <MudSelect T="ModoPropuesta" @bind-Value="_modoPropuesta" @bind-Value:after="DesvincularPresupuesto"
@@ -182,7 +222,7 @@
                                         {
                                             <MudText Typo="Typo.caption">Presupuesto aplicado · @Numero(aplicado) Bs · @entrada.Nombre</MudText>
                                         }
-                                        <MudExpansionPanels>
+                                        <MudExpansionPanels Class="sage-expand" Elevation="0">
                                             <MudExpansionPanel Text="Personalizar precios y producción" KeepContentAlive="true" Disabled="@(!HayBase)">
                                                 <MudStack Spacing="2">
                                                     <MudSelect T="int" Value="entrada.InstaladoraId" ValueChanged="@(id => ElegirInstaladora(entrada, id))"
@@ -219,7 +259,7 @@
                                             </MudExpansionPanel>
                                         </MudExpansionPanels>
                                     </MudStack>
-                                </MudPaper>
+                                </div>
                             </MudItem>
                         }
                     </MudGrid>
@@ -239,22 +279,30 @@
 
             @if (UsuarioActual.EsAdministrador && _parametros is not null)
             {
-                <MudExpansionPanels Class="mt-3">
-                    <MudExpansionPanel Text="Tarifa de la empresa">
-                        <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
-                            <MudNumericField T="decimal?" @bind-Value="_nuevaTarifa" Label="Nueva tarifa de la empresa (Bs/kWh)"
-                                             Variant="Variant.Outlined" Culture="FacturaReglas.Cultura" Format="#,0.####"
-                                             Validation="@(new Func<decimal?, string?>(RangosSimulacion.Tarifa))" @ref="_campoNuevaTarifa" />
-                            <MudButton Color="Color.Primary" Variant="Variant.Outlined" OnClick="FijarTarifa" Disabled="_guardandoTarifa">
-                                Fijar tarifa
-                            </MudButton>
-                        </MudStack>
-                    </MudExpansionPanel>
-                </MudExpansionPanels>
+                <div class="page-panel sage-panel-pad mt-4">
+                    <MudExpansionPanels Class="sage-expand" Elevation="0">
+                        <MudExpansionPanel Text="Tarifa de la empresa">
+                            <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
+                                <MudNumericField T="decimal?" @bind-Value="_nuevaTarifa" Label="Nueva tarifa de la empresa (Bs/kWh)"
+                                                 Variant="Variant.Outlined" Culture="FacturaReglas.Cultura" Format="#,0.####"
+                                                 Validation="@(new Func<decimal?, string?>(RangosSimulacion.Tarifa))" @ref="_campoNuevaTarifa" />
+                                <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="FijarTarifa" Disabled="_guardandoTarifa">
+                                    Fijar tarifa
+                                </MudButton>
+                            </MudStack>
+                        </MudExpansionPanel>
+                    </MudExpansionPanels>
+                </div>
             }
         }
 
-        <MudText Typo="Typo.body2" Class="my-3">Precios referenciales, no son una cotización</MudText>
+        <div class="sage-callout sage-callout--info" role="note">
+            <MudIcon Icon="@Icons.Material.Outlined.Info" Class="sage-callout__icon" />
+            <div class="sage-callout__body">
+                <p class="sage-callout__title">Referencial</p>
+                <p class="sage-callout__text">Precios referenciales, no son una cotización.</p>
+            </div>
+        </div>
 
         @if (_resultado is not null)
         {
